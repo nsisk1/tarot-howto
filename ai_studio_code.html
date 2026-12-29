@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Arcana Step-by-Step: Interactive Tarot Guide</title>
+  <style>
+    :root {
+      --bg-deep: #0b0914;
+      --bg-panel: #161229;
+      --bg-card-back: #1f1938;
+      --gold: #d9b45a;
+      --gold-soft: rgba(217, 180, 90, 0.22);
+      --text-main: #f1ecf9;
+      --text-muted: #a99ec4;
+      --accent-purple: #7c5dfa;
+      --border: rgba(217, 180, 90, 0.28);
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at top center, #1e1738 0%, var(--bg-deep) 70%);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.6;
+      padding: 20px 16px 60px;
+    }
+
+    h1, h2, h3, .serif {
+      font-family: Georgia, "Times New Roman", serif;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+    }
+
+    .app-shell {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1.5px solid var(--gold);
+      display: grid;
+      place-items: center;
+      color: var(--gold);
+      font-size: 20px;
+      background: rgba(217, 180, 90, 0.08);
+    }
+
+    .brand h1 {
+      font-size: 1.4rem;
+      color: var(--gold);
+    }
+
+    .brand p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    /* Buttons */
+    button {
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.95rem;
+      border-radius: 999px;
+      padding: 10px 20px;
+      border: 1px solid var(--border);
+      background: var(--bg-panel);
+      color: var(--text-main);
+      transition: all 0.2s ease;
+    }
+
+    button:hover:not(:disabled) {
+      border-color: var(--gold);
+      transform: translateY(-1px);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    button.primary {
+      background: linear-gradient(135deg, #e0bd66, #b78d32);
+      color: #140f05;
+      font-weight: 600;
+      border: none;
+    }
+
+    button.primary:hover:not(:disabled) {
+      filter: brightness(1.08);
+      box-shadow: 0 4px 18px rgba(217, 180, 90, 0.35);
+    }
+
+    button.ghost {
+      background: transparent;
+      border-color: rgba(255, 255, 255, 0.16);
+      font-size: 0.85rem;
+      padding: 8px 14px;
+    }
+
+    /* Stepper */
+    .stepper {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+
+    .step-pill {
+      background: var(--bg-panel);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 10px 8px;
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      transition: all 0.25s ease;
+      cursor: pointer;
+    }
+
+    .step-pill .num {
+      display: block;
+      font-weight: 700;
+      font-size: 0.85rem;
+      margin-bottom: 2px;
+      color: var(--text-muted);
+    }
+
+    .step-pill.active {
+      border-color: var(--gold);
+      background: rgba(217, 180, 90, 0.12);
+      color: var(--text-main);
+    }
+
+    .step-pill.active .num {
+      color: var(--gold);
+    }
+
+    .step-pill.done {
+      border-color: rgba(124, 93, 250, 0.45);
+      color: #d6ccff;
+    }
+
+    .step-pill.done .num {
+      color: #9f87ff;
+    }
+
+    /* Main Card Panel */
+    .stage {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      animation: fadeIn 0.35s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .step-header {
+      margin-bottom: 20px;
+    }
+
+    .step-badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: var(--gold);
+      background: rgba(217, 180, 90, 0.12);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .step-header h2 {
+      font-size: 1.7rem;
+      margin-bottom: 8px;
+    }
+
+    .guide-box {
+      background: rgba(255, 255, 255, 0.03);
+      border-left: 3px solid var(--gold);
+      padding: 14px 18px;
+      border-radius: 0 10px 10px 0;
+      margin-bottom: 22px;
+    }
+
+    .guide-box strong {
+      color: var(--gold);
+    }
+
+    .physical-tip {
+      margin-top: 8px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    /* Step 1: Breath & Intention */
+    .breath-widget {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+      background: rgba(0, 0, 0, 0.22);
+      border-radius: var(--radius);
+      margin-bottom: 20px;
+    }
+
+    .breath-circle {
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      border: 2px solid var(--gold);
+      display: grid;
+      place-items: center;
+      font-size: 0.9rem;
+      color: var(--gold);
+      background: radial-gradient(circle, rgba(217, 180, 90, 0.18), transparent 70%);
+      transition: transform 4s ease-in-out;
+      margin-bottom: 12px;
+      text-align: center;
+      padding: 8px;
+    }
+
+    .breath-circle.inhale {
+      transform: scale(1.25);
+    }
+
+    .input-group {
+      margin-bottom: 18px;
+    }
+
+    .input-group label {
+      display: block;
+      font-size: 0.92rem;
+      margin-bottom: 8px;
+      color: var(--text-main);
+      font-weight: 500;
+    }
+
+    input[type="text"], textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: rgba(11, 9, 20, 0.7);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.95rem;
+    }
+
+    input[type="text"]:focus, textarea:focus {
+      outline: none;
+      border-color: var(--gold);
+    }
+
+    .prompt-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .chip {
+      font-size: 0.8rem;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .chip:hover {
+      border-color: var(--gold);
+      color: var(--text-main);
+    }
+
+    /* Step 2: Spreads */
+    .spread-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .spread-option {
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: var(--radius);
+      padding: 18px;
+      background: rgba(0, 0, 0, 0.22);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .spread-option:hover {
+      border-color: var(--gold);
+    }
+
+    .spread-option.selected {
+      border-color: var(--gold);
+      background: rgba(217, 180, 90, 0.1);
+      box-shadow: 0 0 0 1px var(--gold);
+    }
+
+    .spread-preview {
+      display: flex;
+      gap: 8px;
+      margin: 12px 0;
+      height: 54px;
+      align-items: center;
+    }
+
+    .mini-card {
+      width: 34px;
+      height: 52px;
+      border-radius: 5px;
+      border: 1px solid var(--gold);
+      background: var(--bg-card-back);
+      display: grid;
+      place-items: center;
+      font-size: 0.7rem;
+      color: var(--gold);
+    }
+
+    /* Step 3: Shuffle Visual */
+    .shuffle-arena {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 28px 16px;
+      background: rgba(0, 0, 0, 0.25);
+      border-radius: var(--radius);
+      margin-bottom: 20px;
+    }
+
+    .deck-stack {
+      position: relative;
+      width: 130px;
+      height: 200px;
+      margin-bottom: 22px;
+    }
+
+    .stack-card {
+      position: absolute;
+      inset: 0;
+      border-radius: 12px;
+      border: 1.5px solid var(--gold);
+      background: linear-gradient(145deg, #251d42, #151029);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+      display: grid;
+      place-items: center;
+      transition: transform 0.35s ease;
+    }
+
+    .stack-card::after {
+      content: "✦";
+      font-size: 28px;
+      color: var(--gold);
+      opacity: 0.8;
+    }
+
+    .stack-card:nth-child(1) { transform: translate(-4px, -4px); }
+    .stack-card:nth-child(2) { transform: translate(-2px, -2px); }
+    .stack-card:nth-child(3) { transform: translate(0, 0); }
+
+    .shuffling .stack-card:nth-child(1) {
+      animation: riffleLeft 0.55s ease-in-out infinite alternate;
+    }
+    .shuffling .stack-card:nth-child(3) {
+      animation: riffleRight 0.55s ease-in-out infinite alternate;
+    }
+
+    @keyframes riffleLeft {
+      0% { transform: translate(0, 0) rotate(0deg); }
+      100% { transform: translate(-55px, -10px) rotate(-12deg); }
+    }
+
+    @keyframes riffleRight {
+      0% { transform: translate(0, 0) rotate(0deg); }
+      100% { transform: translate(55px, -10px) rotate(12deg); }
+    }
+
+    /* Step 4: Fan Draw */
+    .draw-status {
+      text-align: center;
+      margin-bottom: 16px;
+      font-weight: 600;
+      color: var(--gold);
+    }
+
+    .card-fan {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      padding: 18px 10px;
+      background: rgba(0, 0, 0, 0.25);
+      border-radius: var(--radius);
+      margin-bottom: 20px;
+    }
+
+    .fan-card {
+      width: 58px;
+      height: 92px;
+      border-radius: 8px;
+      border: 1px solid var(--gold);
+      background: radial-gradient(circle at center, #2d2350, #16112b);
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.25s ease;
+      display: grid;
+      place-items: center;
+      color: var(--gold);
+      font-size: 16px;
+      user-select: none;
+    }
+
+    .fan-card:hover:not(.picked) {
+      transform: translateY(-10px);
+      box-shadow: 0 8px 18px rgba(217, 180, 90, 0.35);
+    }
+
+    .fan-card.picked {
+      opacity: 0.18;
+      cursor: default;
+      transform: scale(0.92);
+    }
+
+    /* Step 5: Spread & 3D Flip Cards */
+    .reading-board {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 24px;
+      margin: 22px 0;
+    }
+
+    .slot-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 210px;
+    }
+
+    .slot-label {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--gold);
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+
+    .flip-scene {
+      width: 180px;
+      height: 280px;
+      perspective: 1000px;
+      cursor: pointer;
+    }
+
+    .flip-card {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .flip-card.flipped {
+      transform: rotateY(180deg);
+    }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      border-radius: 14px;
+      border: 2px solid var(--gold);
+      overflow: hidden;
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.5);
+    }
+
+    .card-back {
+      background: repeating-linear-gradient(
+        45deg,
+        #1c1535,
+        #1c1535 10px,
+        #231b42 10px,
+        #231b42 20px
+      );
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .card-back-emblem {
+      width: 68px;
+      height: 68px;
+      border: 1.5px solid var(--gold);
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 26px;
+      color: var(--gold);
+      margin-bottom: 12px;
+      background: rgba(11, 9, 20, 0.65);
+    }
+
+    .card-back span {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .card-front {
+      transform: rotateY(180deg);
+      background: linear-gradient(180deg, #251e42 0%, #141026 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 14px 12px;
+      text-align: center;
+    }
+
+    .card-front.reversed .art-wrap {
+      transform: rotate(180deg);
+    }
+
+    .card-numeral {
+      font-size: 0.75rem;
+      color: var(--gold);
+      letter-spacing: 2px;
+    }
+
+    .art-wrap {
+      display: grid;
+      place-items: center;
+      flex: 1;
+      transition: transform 0.3s ease;
+    }
+
+    .card-title {
+      font-family: Georgia, serif;
+      font-size: 1rem;
+      color: var(--text-main);
+      margin-bottom: 3px;
+    }
+
+    .orientation-tag {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      display: inline-block;
+      margin: 0 auto;
+    }
+
+    .orientation-tag.upright {
+      background: rgba(110, 231, 183, 0.14);
+      color: #6ee7b7;
+    }
+
+    .orientation-tag.reversed {
+      background: rgba(251, 146, 60, 0.16);
+      color: #fdba74;
+    }
+
+    .interpretation-cards {
+      display: grid;
+      gap: 14px;
+      margin-top: 22px;
+    }
+
+    .interp-box {
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 16px;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .interp-box h4 {
+      color: var(--gold);
+      margin-bottom: 6px;
+      font-size: 1.05rem;
+    }
+
+    .keywords {
+      font-size: 0.82rem;
+      color: #c4b5fd;
+      margin-bottom: 8px;
+      font-style: italic;
+    }
+
+    .how-to-read-checklist {
+      margin-top: 18px;
+      padding: 16px;
+      background: rgba(124, 93, 250, 0.08);
+      border: 1px solid rgba(124, 93, 250, 0.3);
+      border-radius: 12px;
+      font-size: 0.9rem;
+    }
+
+    .how-to-read-checklist ul {
+      margin: 8px 0 0 18px;
+    }
+
+    /* Footer Nav inside Stage */
+    .stage-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 26px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    /* Modal for Quick Reference */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 4, 12, 0.82);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-content {
+      background: var(--bg-panel);
+      border: 1px solid var(--gold);
+      border-radius: var(--radius);
+      max-width: 680px;
+      width: 100%;
+      max-height: 85vh;
+      overflow-y: auto;
+      padding: 26px;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding-bottom: 10px;
+    }
+
+    .overview-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .overview-item {
+      background: rgba(0, 0, 0, 0.22);
+      padding: 12px 14px;
+      border-radius: 10px;
+      border-left: 3px solid var(--gold);
+    }
+
+    .overview-item h4 {
+      color: var(--gold);
+      margin-bottom: 4px;
+    }
+
+    @media (max-width: 680px) {
+      .stepper {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .stage {
+        padding: 20px 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header>
+      <div class="brand">
+        <div class="brand-icon">☽</div>
+        <div>
+          <h1>Arcana Step-by-Step</h1>
+          <p>Interactive guide showing how to prepare, draw, and read Tarot cards</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="ghost" onclick="toggleOverviewModal(true)">📖 All 6 Steps Overview</button>
+        <button class="ghost" onclick="resetApp()">↻ Start Over</button>
+      </div>
+    </header>
+
+    <nav class="stepper" id="stepper"></nav>
+
+    <main class="stage" id="stage"></main>
+  </div>
+
+  <!-- Quick Overview Modal -->
+  <div class="modal-backdrop" id="overviewModal" onclick="if(event.target===this) toggleOverviewModal(false)">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="serif" style="color: var(--gold);">The 6 Steps of Using Tarot Cards</h3>
+        <button class="ghost" onclick="toggleOverviewModal(false)">✕ Close</button>
+      </div>
+      <div class="overview-list">
+        <div class="overview-item">
+          <h4>Step 1: Ground Yourself &amp; Set an Intention</h4>
+          <p>Clear distractions, take deep breaths, and frame an open-ended question (starting with "How," "What," or "Why" rather than yes/no).</p>
+        </div>
+        <div class="overview-item">
+          <h4>Step 2: Choose a Spread</h4>
+          <p>Decide in advance how many cards you will draw and what each position means (e.g., 1 card for daily focus, 3 cards for Past / Present / Future).</p>
+        </div>
+        <div class="overview-item">
+          <h4>Step 3: Shuffle the Deck</h4>
+          <p>Shuffle until the deck feels ready while focusing on your question. Allow some cards to flip upside down if you read reversals.</p>
+        </div>
+        <div class="overview-item">
+          <h4>Step 4: Cut &amp; Draw</h4>
+          <p>Fan out the deck or cut it into piles. Traditionally, draw your cards using your non-dominant hand to connect with intuition.</p>
+        </div>
+        <div class="overview-item">
+          <h4>Step 5: Reveal &amp; Interpret</h4>
+          <p>Flip cards one by one. Notice your immediate gut impression of the imagery first, check Upright vs. Reversed, then blend the card's meaning with its spread position.</p>
+        </div>
+        <div class="overview-item">
+          <h4>Step 6: Reflect &amp; Close</h4>
+          <p>Synthesize the overall story, write down key takeaways in a journal, and clear the deck before putting it away.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 22 Major Arcana Cards with minimalist custom SVG art symbols
+    const MAJOR_ARCANA = [
+      { num: "0", name: "The Fool", icon: "☀", upKw: "New beginnings, leap of faith, innocence, spontaneity", revKw: "Recklessness, hesitation, fear of the unknown", upDesc: "A fresh chapter awaits. Trust yourself enough to step forward without needing every detail mapped out.", revDesc: "You may be holding back out of fear—or rushing ahead without looking at practical risks." },
+      { num: "I", name: "The Magician", icon: "∞", upKw: "Manifestation, willpower, skill, resourcefulness", revKw: "Scattered energy, self-doubt, untapped potential", upDesc: "You already possess the tools and talent needed to bring your idea into reality. Take focused action.", revDesc: "Your energy may be diffused across too many directions, or doubt is blocking your confidence." },
+      { num: "II", name: "The High Priestess", icon: "☾", upKw: "Intuition, inner wisdom, stillness, mystery", revKw: "Ignoring gut feelings, secrets, surface-level noise", upDesc: "Pause outward action and listen closely to your inner voice. Answers are emerging quietly beneath the surface.", revDesc: "External chatter may be drowning out your intuition. Slow down and reconnect with what you already sense." },
+      { num: "III", name: "The Empress", icon: "♀", upKw: "Abundance, nurturing, creativity, growth", revKw: "Creative block, neglecting self-care, stagnation", upDesc: "A fertile period of creation and comfort. Nurture your projects, relationships, and physical well-being.", revDesc: "You may be pouring too much into others while leaving your own cup empty." },
+      { num: "IV", name: "The Emperor", icon: "♔", upKw: "Structure, authority, stability, boundaries", revKw: "Rigidity, control issues, lack of discipline", upDesc: "Bring order to chaos. Clear boundaries, planning, and steady leadership will serve you well right now.", revDesc: "Check whether strictness has turned into stubbornness—or whether a lack of structure is creating stress." },
+      { num: "V", name: "The Hierophant", icon: "⚷", upKw: "Tradition, mentorship, shared wisdom, ethics", revKw: "Breaking convention, questioning dogma, personal path", upDesc: "Seek guidance from a trusted mentor, established method, or community grounded in shared values.", revDesc: "Old rules may no longer fit who you are becoming. It is okay to forge a more authentic approach." },
+      { num: "VI", name: "The Lovers", icon: "♡", upKw: "Alignment, meaningful choice, harmony, connection", revKw: "Misalignment, indecision, inner conflict", upDesc: "More than romance, this card highlights values-based choices and deep harmony with yourself or another.", revDesc: "A decision feels out of sync with your true values. Clarify what genuinely matters before committing." },
+      { num: "VII", name: "The Chariot", icon: "⌖", upKw: "Momentum, determination, victory, self-control", revKw: "Spinning wheels, lack of direction, forced control", upDesc: "Harness opposing forces and move forward decisively. Steady focus overcomes obstacles.", revDesc: "Pushing harder without clear direction leads to burnout. Realign your steering before accelerating." },
+      { num: "VIII", name: "Strength", icon: "♌", upKw: "Courage, gentle power, patience, resilience", revKw: "Self-doubt, exhaustion, reactive emotion", upDesc: "True strength is calm and compassionate. Patience and quiet confidence will tame any difficult situation.", revDesc: "Be gentle with yourself if energy feels low; forced willpower isn't as effective as self-compassion." },
+      { num: "IX", name: "The Hermit", icon: "✦", upKw: "Solitude, reflection, inner truth, soul-searching", revKw: "Isolation, loneliness, avoiding introspection", upDesc: "Step back from the crowd for deliberate quiet. Solitude now brings the clarity you have been seeking.", revDesc: "Withdrawing too far can turn reflection into isolation. Reach out or return gently to connection." },
+      { num: "X", name: "Wheel of Fortune", icon: "☸", upKw: "Turning point, cycles, serendipity, change", revKw: "Resistance to change, temporary delays, unexpected shift", upDesc: "Circumstances are shifting in a meaningful cycle. Stay adaptable and notice helpful coincidences.", revDesc: "Fighting inevitable change creates friction. Remember that downswings, too, are temporary." },
+      { num: "XI", name: "Justice", icon: "⚖", upKw: "Fairness, truth, accountability, balance", revKw: "Imbalance, bias, avoiding accountability", upDesc: "See the situation objectively. Honest choices and balanced weighing of facts will yield fair outcomes.", revDesc: "Look closely for blind spots or unfair self-judgment. Seek truth without distortion." },
+      { num: "XII", name: "The Hanged Man", icon: "☥", upKw: "New perspective, pause, surrender, letting go", revKw: "Stalling, pointless sacrifice, impatience", upDesc: "Pause the rush. Looking at your situation from an entirely different angle unlocks a surprising insight.", revDesc: "You may be staying stuck out of habit or resisting a necessary pause." },
+      { num: "XIII", name: "Death", icon: "✿", upKw: "Transformation, ending, renewal, release", revKw: "Clinging to the past, fear of transition", upDesc: "A natural chapter is closing so something healthier can begin. Release what has already run its course.", revDesc: "Holding onto outdated habits or situations only delays the renewal trying to arrive." },
+      { num: "XIV", name: "Temperance", icon: "≈", upKw: "Balance, patience, blending, moderation", revKw: "Extremes, impatience, disharmony", upDesc: "Combine contrasting elements slowly and thoughtfully. Peace comes from steady, balanced pacing.", revDesc: "Things feel out of kilter—check where excess or rushing is disrupting your equilibrium." },
+      { num: "XV", name: "The Devil", icon: "⛓", upKw: "Attachment, shadow patterns, temptation, awareness", revKw: "Breaking free, reclaiming power, release", upDesc: "Examine habits, fears, or attachments that feel confining. Often the chains are looser than they appear.", revDesc: "A moment of awakening—you are ready to unhook yourself from an unhelpful pattern." },
+      { num: "XVI", name: "The Tower", icon: "⚡", upKw: "Sudden revelation, breakthrough, shaking foundations", revKw: "Averting upheaval, resisting truth, internal shift", upDesc: "An abrupt truth clears away illusions. Though jarring, it makes room for solid, honest foundations.", revDesc: "A shakeup is happening internally first; addressing small cracks now prevents bigger disruption." },
+      { num: "XVII", name: "The Star", icon: "★", upKw: "Hope, healing, renewal, inspiration", revKw: "Discouragement, losing faith, creative fatigue", upDesc: "After intensity comes calm clarity. Trust that you are healing and moving toward brighter terrain.", revDesc: "Hope feels distant right now—tend to small daily comforts until your spark returns." },
+      { num: "XVIII", name: "The Moon", icon: "☽", upKw: "Subconscious, dreams, uncertainty, nuance", revKw: "Clearing fog, revealing truth, easing anxiety", upDesc: "Not everything is fully visible yet. Navigate gently using intuition rather than jumping to conclusions.", revDesc: "Confusion is beginning to lift, revealing what was hidden in the shadows." },
+      { num: "XIX", name: "The Sun", icon: "☼", upKw: "Joy, clarity, vitality, warmth, success", revKw: "Clouded optimism, minor delays, burnout", upDesc: "Warm clarity shines over your question. Embrace openness, vitality, and genuine joy.", revDesc: "The warmth is still there, though fatigue or temporary doubt may be dimming your view." },
+      { num: "XX", name: "Judgement", icon: "♫", upKw: "Awakening, renewal, calling, self-forgiveness", revKw: "Harsh self-criticism, ignoring a calling", upDesc: "Hear the call to rise into a clearer version of yourself. Forgive past missteps and move forward renewed.", revDesc: "Ease up on inner criticism so you can hear what truly wants to evolve next." },
+      { num: "XXI", name: "The World", icon: "◎", upKw: "Completion, wholeness, integration, achievement", revKw: "Loose ends, near-completion, seeking closure", upDesc: "A full cycle reaches fulfillment. Celebrate how far you have come and integrate the lessons learned.", revDesc: "You are almost at the finish line—tie up one or two remaining loose ends for full closure." }
+    ];
+
+    const SPREADS = {
+      one: {
+        id: "one",
+        name: "1-Card Daily Insight",
+        count: 1,
+        desc: "Best for beginners, quick clarity, or a theme to guide your day.",
+        positions: ["Core Message / Guidance"]
+      },
+      three: {
+        id: "three",
+        name: "3-Card Timeline Spread",
+        count: 3,
+        desc: "Classic story arc showing where things came from, where they stand, and where they lead.",
+        positions: ["1. The Past (Roots)", "2. The Present (Focus)", "3. The Future (Trajectory)"]
+      }
+    };
+
+    const STEPS_META = [
+      { num: 1, label: "Intention" },
+      { num: 2, label: "Spread" },
+      { num: 3, label: "Shuffle" },
+      { num: 4, label: "Draw" },
+      { num: 5, label: "Interpret" },
+      { num: 6, label: "Reflect" }
+    ];
+
+    // App State
+    let state = {
+      step: 1,
+      question: "",
+      spreadId: "three",
+      shuffledCount: 0,
+      isShuffling: false,
+      deck: [],
+      drawnCards: [],
+      flippedIndices: new Set(),
+      journalNote: ""
+    };
+
+    function initDeck() {
+      state.deck = MAJOR_ARCANA.map((card, idx) => ({
+        ...card,
+        id: idx,
+        reversed: Math.random() < 0.3
+      }));
+    }
+
+    initDeck();
+
+    function renderStepper() {
+      const el = document.getElementById("stepper");
+      el.innerHTML = STEPS_META.map(s => {
+        const cls = s.num === state.step ? "active" : (s.num < state.step ? "done" : "");
+        return `
+          <div class="step-pill ${cls}" onclick="jumpToStep(${s.num})" title="Step ${s.num}: ${s.label}">
+            <span class="num">Step ${s.num}</span>
+            <span>${s.label}</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function jumpToStep(target) {
+      // Allow navigating back freely, or forward only if prerequisites are met
+      if (target <= state.step) {
+        state.step = target;
+        render();
+        return;
+      }
+      if (target === 2 && state.step >= 1) state.step = 2;
+      else if (target === 3 && state.step >= 2) state.step = 3;
+      else if (target === 4 && state.shuffledCount > 0) state.step = 4;
+      else if (target === 5 && state.drawnCards.length === SPREADS[state.spreadId].count) state.step = 5;
+      else if (target === 6 && state.flippedIndices.size === SPREADS[state.spreadId].count && state.drawnCards.length > 0) state.step = 6;
+      render();
+    }
+
+    function render() {
+      renderStepper();
+      const stage = document.getElementById("stage");
+
+      if (state.step === 1) stage.innerHTML = renderStep1();
+      else if (state.step === 2) stage.innerHTML = renderStep2();
+      else if (state.step === 3) stage.innerHTML = renderStep3();
+      else if (state.step === 4) stage.innerHTML = renderStep4();
+      else if (state.step === 5) stage.innerHTML = renderStep5();
+      else if (state.step === 6) stage.innerHTML = renderStep6();
+    }
+
+    // STEP 1: Ground & Intention
+    function renderStep1() {
+      return `
+        <div class="step-header">
+          <span class="step-badge">Step 1 of 6 • Preparation</span>
+          <h2>Ground Yourself &amp; Set Your Intention</h2>
+        </div>
+        <div class="guide-box">
+          <strong>What to do:</strong> Before touching the cards, quiet your mind for 10 seconds and form an <em>open-ended</em> question. Tarot works best for reflection ("What do I need to understand about...?") rather than rigid yes/no predictions.
+          <div class="physical-tip">✨ <strong>With physical cards:</strong> Take 3 slow breaths while holding your boxed or stacked deck in both hands to clear distractions.</div>
+        </div>
+
+        <div class="breath-widget">
+          <div class="breath-circle" id="breathCircle">Click below to breathe</div>
+          <button type="button" onclick="runBreathExercise()">Guide a 4-Second Breath</button>
+        </div>
+
+        <div class="input-group">
+          <label for="questionInput">Write your question or focus area (optional):</label>
+          <input type="text" id="questionInput" placeholder="e.g., What energy should I lean into this week?" value="${escapeHtml(state.question)}" oninput="state.question = this.value" />
+          <div class="prompt-chips">
+            <span class="chip" onclick="setQuestion('What do I need to focus on right now?')">What do I need to focus on right now?</span>
+            <span class="chip" onclick="setQuestion('How can I navigate my current challenge with clarity?')">How can I navigate my current challenge?</span>
+            <span class="chip" onclick="setQuestion('What unseen lesson is emerging for me?')">What unseen lesson is emerging?</span>
+          </div>
+        </div>
+
+        <div class="stage-footer">
+          <span style="color: var(--text-muted); font-size: 0.85rem;">Ready when your mind feels settled.</span>
+          <button class="primary" onclick="goStep(2)">Next: Choose Spread →</button>
+        </div>
+      `;
+    }
+
+    function runBreathExercise() {
+      const circle = document.getElementById("breathCircle");
+      if (!circle) return;
+      circle.textContent = "Inhale slowly...";
+      circle.classList.add("inhale");
+      setTimeout(() => {
+        if (!document.getElementById("breathCircle")) return;
+        circle.textContent = "Exhale & release...";
+        circle.classList.remove("inhale");
+      }, 4000);
+      setTimeout(() => {
+        if (!document.getElementById("breathCircle")) return;
+        circle.textContent = "Centered ✓";
+      }, 8000);
+    }
+
+    function setQuestion(q) {
+      state.question = q;
+      const input = document.getElementById("questionInput");
+      if (input) input.value = q;
+    }
+
+    // STEP 2: Choose Spread
+    function renderStep2() {
+      return `
+        <div class="step-header">
+          <span class="step-badge">Step 2 of 6 • Layout</span>
+          <h2>Choose Your Tarot Spread</h2>
+        </div>
+        <div class="guide-box">
+          <strong>What to do:</strong> A "spread" is the map for your cards. Always decide how many cards you will pull and what each spot represents <em>before</em> you draw them.
+          <div class="physical-tip">✨ <strong>With physical cards:</strong> Clear a flat space on a table or cloth where you can lay cards side-by-side without crowding.</div>
+        </div>
+
+        <div class="spread-grid">
+          ${Object.values(SPREADS).map(sp => `
+            <div class="spread-option ${state.spreadId === sp.id ? "selected" : ""}" onclick="selectSpread('${sp.id}')">
+              <h3 class="serif" style="color: var(--gold);">${sp.name}</h3>
+              <div class="spread-preview">
+                ${Array.from({ length: sp.count }).map((_, i) => `<div class="mini-card">${i + 1}</div>`).join("")}
+              </div>
+              <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 8px;">${sp.desc}</p>
+              <div style="font-size: 0.8rem; color: #d6ccff;">
+                <strong>Positions:</strong> ${sp.positions.join(" • ")}
+              </div>
+            </div>
+          `).join("")}
+        </div>
+
+        <div class="stage-footer">
+          <button onclick="goStep(1)">← Back</button>
+          <button class="primary" onclick="goStep(3)">Next: Shuffle the Deck →</button>
+        </div>
+      `;
+    }
+
+    function selectSpread(id) {
+      if (state.spreadId !== id) {
+        state.spreadId = id;
+        state.drawnCards = [];
+        state.flippedIndices = new Set();
+      }
+      render();
+    }
+
+    // STEP 3: Shuffle
+    function renderStep3() {
+      const shuffMsg = state.shuffledCount === 0
+        ? "Click 'Shuffle Deck' at least once while holding your question in mind."
+        : `Deck shuffled ${state.shuffledCount} time${state.shuffledCount > 1 ? "s" : ""} ✓ — Ready to cut & draw!`;
+
+      return `
+        <div class="step-header">
+          <span class="step-badge">Step 3 of 6 • Mixing</span>
+          <h2>Shuffle the Tarot Deck</h2>
+        </div>
+        <div class="guide-box">
+          <strong>What to do:</strong> Mix the cards thoroughly while keeping your intention in mind. There is no single "correct" shuffle method—overhand, riffle, or swirling them on a table all work.
+          <div class="physical-tip">✨ <strong>With physical cards:</strong> Stop shuffling the moment your intuition says "enough," or when a card naturally pops out.</div>
+        </div>
+
+        <div class="shuffle-arena">
+          <div class="deck-stack ${state.isShuffling ? "shuffling" : ""}" id="deckStack">
+            <div class="stack-card"></div>
+            <div class="stack-card"></div>
+            <div class="stack-card"></div>
+          </div>
+          <p style="margin-bottom: 14px; color: ${state.shuffledCount > 0 ? "#6ee7b7" : "var(--gold)"}; font-weight: 500;">${shuffMsg}</p>
+          <button class="primary" onclick="performShuffle()" ${state.isShuffling ? "disabled" : ""}>
+            ${state.isShuffling ? "Shuffling..." : "✦ Shuffle Deck"}
+          </button>
+        </div>
+
+        <div class="stage-footer">
+          <button onclick="goStep(2)">← Back</button>
+          <button class="primary" onclick="goStep(4)" ${state.shuffledCount === 0 ? "disabled" : ""}>Next: Cut &amp; Draw Cards →</button>
+        </div>
+      `;
+    }
+
+    function performShuffle() {
+      state.isShuffling = true;
+      state.drawnCards = [];
+      state.flippedIndices = new Set();
+      render();
+
+      setTimeout(() => {
+        // Fisher-Yates shuffle + randomize slight reversal probability
+        const arr = [...state.deck];
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        arr.forEach(c => { c.reversed = Math.random() < 0.28; });
+        state.deck = arr;
+        state.shuffledCount += 1;
+        state.isShuffling = false;
+        render();
+      }, 950);
+    }
+
+    // STEP 4: Draw
+    function renderStep4() {
+      const spread = SPREADS[state.spreadId];
+      const remaining = spread.count - state.drawnCards.length;
+
+      return `
+        <div class="step-header">
+          <span class="step-badge">Step 4 of 6 • Selection</span>
+          <h2>Cut &amp; Draw Your Cards</h2>
+        </div>
+        <div class="guide-box">
+          <strong>What to do:</strong> Spread the deck into a fan and select <strong>${spread.count} card${spread.count > 1 ? "s" : ""}</strong> that catch your eye. Don't overthink which one you pick!
+          <div class="physical-tip">✨ <strong>With physical cards:</strong> Many readers cut the deck into three piles with their left (receptive) hand, re-stack them, then fan the cards face-down to pull from left to right.</div>
+        </div>
+
+        <div class="draw-status">
+          ${remaining > 0
+            ? `Select ${remaining} more card${remaining > 1 ? "s" : ""} (${state.drawnCards.length} of ${spread.count} drawn)`
+            : `All ${spread.count} card${spread.count > 1 ? "s" : ""} drawn! Proceed to reveal them.`}
+        </div>
+
+        <div class="card-fan">
+          ${state.deck.map((card, idx) => {
+            const isPicked = state.drawnCards.some(dc => dc.id === card.id);
+            return `<div class="fan-card ${isPicked ? "picked" : ""}" onclick="pickCard(${idx})" title="Draw card">✦</div>`;
+          }).join("")}
+        </div>
+
+        <div class="stage-footer">
+          <button onclick="goStep(3)">← Back to Shuffle</button>
+          <button class="primary" onclick="goStep(5)" ${remaining > 0 ? "disabled" : ""}>Next: Reveal &amp; Interpret →</button>
+        </div>
+      `;
+    }
+
+    function pickCard(deckIndex) {
+      const spread = SPREADS[state.spreadId];
+      if (state.drawnCards.length >= spread.count) return;
+      const chosen = state.deck[deckIndex];
+      if (state.drawnCards.some(c => c.id === chosen.id)) return;
+
+      state.drawnCards.push(chosen);
+      render();
+    }
+
+    // STEP 5: Reveal & Interpret
+    function renderStep5() {
+      const spread = SPREADS[state.spreadId];
+      const allRevealed = state.flippedIndices.size === spread.count;
+
+      return `
+        <div class="step-header">
+          <span class="step-badge">Step 5 of 6 • Reading</span>
+          <h2>Reveal &amp; Interpret Each Card</h2>
+        </div>
+        <div class="guide-box">
+          <strong>What to do:</strong> Click each card below to flip it over. Read slowly—notice the symbol, whether it is <strong>Upright</strong> or <strong>Reversed</strong> (upside down), and how it answers its specific position.
+          <div class="physical-tip">✨ <strong>With physical cards:</strong> Flip cards side-to-side (like turning a book page) rather than top-to-bottom so you don't accidentally reverse their orientation!</div>
+        </div>
+
+        ${state.question ? `<p style="text-align:center; color: var(--text-muted); margin-bottom: 10px;">Your Question: <em style="color: var(--text-main);">"${escapeHtml(state.question)}"</em></p>` : ""}
+
+        <div class="reading-board">
+          ${state.drawnCards.map((card, i) => {
+            const isFlipped = state.flippedIndices.has(i);
+            return `
+              <div class="slot-wrapper">
+                <div class="slot-label">${spread.positions[i]}</div>
+                <div class="flip-scene" onclick="flipCard(${i})">
+                  <div class="flip-card ${isFlipped ? "flipped" : ""}">
+                    <div class="card-face card-back">
+                      <div class="card-back-emblem">☽</div>
+                      <span>Click to Reveal</span>
+                    </div>
+                    <div class="card-face card-front ${card.reversed ? "reversed" : ""}">
+                      <div class="card-numeral">${card.num}</div>
+                      <div class="art-wrap">${buildCardSVG(card)}</div>
+                      <div>
+                        <div class="card-title">${card.name}</div>
+                        <span class="orientation-tag ${card.reversed ? "reversed" : "upright"}">
+                          ${card.reversed ? "Reversed" : "Upright"}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+
+        ${state.flippedIndices.size > 0 ? `
+          <div class="interpretation-cards">
+            ${state.drawnCards.map((card, i) => {
+              if (!state.flippedIndices.has(i)) return "";
+              const kw = card.reversed ? card.revKw : card.upKw;
+              const desc = card.reversed ? card.revDesc : card.upDesc;
+              return `
+                <div class="interp-box">
+                  <h4>${spread.positions[i]} — ${card.name} (${card.reversed ? "Reversed" : "Upright"})</h4>
+                  <div class="keywords">Keywords: ${kw}</div>
+                  <p>${desc}</p>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        ` : `<p style="text-align:center; color: var(--gold); margin-top:10px;">👆 Click a face-down card above to reveal its meaning.</p>`}
+
+        <div class="how-to-read-checklist">
+          <strong style="color: #c4b5fd;">How to weave the reading together:</strong>
+          <ul>
+            <li><strong>First Glance:</strong> Before reading definitions, notice what emotion the symbol evokes in you.</li>
+            <li><strong>Orientation:</strong> <em>Upright</em> shows outward, flowing energy; <em>Reversed</em> suggests inward reflection, blockages, or subtle lessons.</li>
+            <li><strong>Synthesis:</strong> Read the positions as a single sentence from left to right.</li>
+          </ul>
+        </div>
+
+        <div class="stage-footer">
+          <button onclick="goStep(4)">← Re-draw</button>
+          <button class="primary" onclick="goStep(6)" ${!allRevealed ? "disabled" : ""}>
+            ${allRevealed ? "Next: Reflect & Close →" : "Flip all cards to continue"}
+          </button>
+        </div>
+      `;
+    }
+
+    function flipCard(index) {
+      state.flippedIndices.add(index);
+      render();
+    }
+
+    // STEP 6: Reflect & Close
+    function renderStep6() {
+      const spread = SPREADS[state.spreadId];
+      return `
+        <div class="step-header">
+          <span class="step-badge">Step 6 of 6 • Integration</span>
+          <h2>Reflect, Journal &amp; Close the Reading</h2>
+        </div>
+        <div class="guide-box">
+          <strong>What to do:</strong> Summarize the reading in one or two honest sentences. Taking a quick note helps your intuition grow over time as you notice recurring cards.
+          <div class="physical-tip">✨ <strong>With physical cards:</strong> Gather your spread back into the deck, give one gentle shuffle or tap to "clear" the reading, and store your cards safely.</div>
+        </div>
+
+        <div class="interp-box" style="margin-bottom: 18px;">
+          <h4>Reading Summary</h4>
+          ${state.question ? `<p style="margin-bottom: 8px;"><strong>Question:</strong> ${escapeHtml(state.question)}</p>` : ""}
+          <ul style="margin-left: 18px; color: var(--text-muted);">
+            ${state.drawnCards.map((c, i) => `
+              <li><strong style="color: var(--text-main);">${spread.positions[i]}:</strong> ${c.name} (${c.reversed ? "Reversed" : "Upright"}) — <em>${c.reversed ? c.revKw : c.upKw}</em></li>
+            `).join("")}
+          </ul>
+        </div>
+
+        <div class="input-group">
+          <label for="journalBox">Personal Reflection / Takeaway:</label>
+          <textarea id="journalBox" rows="4" placeholder="What resonated most with you? What one small action feels right after this reading?" oninput="state.journalNote = this.value">${escapeHtml(state.journalNote)}</textarea>
+        </div>
+
+        <div class="stage-footer">
+          <button onclick="goStep(5)">← Back to Cards</button>
+          <button class="primary" onclick="resetApp()">✦ Clear Deck &amp; Start New Reading</button>
+        </div>
+      `;
+    }
+
+    function buildCardSVG(card) {
+      return `
+        <svg width="96" height="120" viewBox="0 0 96 120" xmlns="http://www.w3.org/2000/svg">
+          <rect x="6" y="6" width="84" height="108" rx="8" fill="none" stroke="rgba(217,180,90,0.45)" stroke-width="1.2"/>
+          <circle cx="48" cy="60" r="30" fill="rgba(217,180,90,0.08)" stroke="#d9b45a" stroke-width="1.5"/>
+          <circle cx="48" cy="60" r="22" fill="none" stroke="rgba(217,180,90,0.35)" stroke-dasharray="3 3"/>
+          <text x="48" y="70" text-anchor="middle" font-size="30" fill="#d9b45a">${card.icon}</text>
+        </svg>
+      `;
+    }
+
+    function goStep(n) {
+      state.step = n;
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function resetApp() {
+      state = {
+        step: 1,
+        question: "",
+        spreadId: "three",
+        shuffledCount: 0,
+        isShuffling: false,
+        deck: [],
+        drawnCards: [],
+        flippedIndices: new Set(),
+        journalNote: ""
+      };
+      initDeck();
+      render();
+    }
+
+    function toggleOverviewModal(open) {
+      document.getElementById("overviewModal").classList.toggle("open", open);
+    }
+
+    function escapeHtml(str) {
+      return (str || "").replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    // Initial render
+    render();
+  </script>
+</body>
+</html>
